@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {randomBytes,randomInt} from 'node:crypto'
 import {attach} from './ws.js'
 import {Hub} from './camera.js'
+import {ARMatch} from './ar.js'
 import {Match} from './match.js'
 import {modes,guns,clamp,eye,wall,forward} from '../client/world.js'
 
@@ -26,13 +27,13 @@ function staticFiles(req,res){
 }
 class Room {
   constructor(m,code){
-    this.code=code;this.mode=valid(m.mode,3)?m.mode:0;this.solo=!!m.solo&&this.mode===0
+    this.ar=m.ar===true;this.code=code;this.mode=valid(m.mode,3)?m.mode:0;this.solo=!!m.solo&&this.mode===0
     this.phase='lobby';this.people=[];this.map=0
   }
   send(msg){const s=JSON.stringify(msg);for(const p of this.people)p.conn?.send(s)}
   notify(){
-    this.send({t:'room',phase:this.phase,mode:this.mode,code:this.code,map:this.map,host:this.host,solo:this.solo,
-      people:this.people.map(p=>({id:p.id,name:p.name,team:p.team,gun:p.gun,online:!!p.conn}))})
+    this.send({t:'room',ar:this.ar,phase:this.phase,mode:this.mode,code:this.code,map:this.map,host:this.host,solo:this.solo,
+      people:this.people.map(p=>({id:p.id,name:p.name,team:p.team,gun:p.gun,color:p.color,ready:p.ready,online:!!p.conn}))})
   }
   remove(p){
     this.people.splice(this.people.indexOf(p),1)
@@ -85,11 +86,13 @@ export async function start(port=Number(process.env.PORT)||8080){
             r=new Room(m,code);rooms.set(code,r)
           }else r=rooms.get(String(m.code))
           if(!r||(r.solo&&m.t==='join'))return err('Room not found. Check the five digits.')
+          if(r.ar!==(m.ar===true))return err(r.ar?'Use the AR home page for this code.':'Use the 3D arena for this code.')
           if(r.phase!=='lobby')return err('Match already started.')
-          if(r.people.length>=modes[r.mode].max)return err('Room is full.')
+          if(r.people.length>=(r.ar&&r.mode?4:modes[r.mode].max))return err('Room is full.')
           const blue=r.people.filter(q=>q.team===0).length
           p={id:token().slice(0,10),token:token(),room:r,name:label(m.name),gun:valid(m.gun,3)?m.gun:0,
             team:r.mode===1&&blue>r.people.length/2?1:0}
+          if(r.ar){p.ready=false;p.color=[0,1,2,3].find(k=>!r.people.some(q=>q.color===k))}
           const base=p.name
           for(let i=2;r.people.some(q=>q.name===p.name);i++)p.name=base+' '+i
           sessions.set(p.token,p);r.people.push(p);r.host??=p.id
@@ -97,19 +100,22 @@ export async function start(port=Number(process.env.PORT)||8080){
         p.conn=c;c.player=p
         c.json({t:'welcome',id:p.id,token:p.token});p.room.notify()
         if(p.room.phase==='over')c.json(p.room.result)
-        if(!p.room.solo||p.room.phase!=='lobby')return
+        if(p.room.ar||!p.room.solo||p.room.phase!=='lobby')return
         m={t:'start'}
       }
       const r=p.room,host=p.id===r.host
       if(m.t==='leave'){leave(p);return c.json({t:'left'})}
       if(r.phase==='over'&&m.t==='again'&&host){
-        r.phase='lobby';r.match=null;r.notify()
-        if(!r.solo)return
+        r.phase='lobby';r.match=null
+        if(r.ar)for(const q of r.people)q.ready=false
+        r.notify()
+        if(r.ar||!r.solo)return
         m.t='start'
       }
       if(r.phase==='lobby'){
+        if(r.ar&&m.t==='ready'){p.ready=m.ready===true;r.notify()}
         if(m.t==='team'&&r.mode===1&&valid(m.team,2)){
-          if(r.people.filter(q=>q.team===m.team).length>=4)return err('That squad is full.')
+          if(r.people.filter(q=>q.team===m.team).length>=(r.ar?2:4))return err('That squad is full.')
           p.team=m.team;r.notify()
         }
         if(m.t==='gun'&&valid(m.gun,3)){p.gun=m.gun;r.notify()}
@@ -118,10 +124,11 @@ export async function start(port=Number(process.env.PORT)||8080){
           if(!r.solo&&r.people.length<2)return err('Invite one more pilot.')
           if(r.people.some(q=>!q.conn))return err('Waiting for a player to reconnect.')
           if(r.mode===1&&new Set(r.people.map(q=>q.team)).size<2)return err('Both squads need a pilot.')
-          r.phase='live';r.match=new Match(r,t);r.notify()
+          if(r.ar&&r.people.some(q=>!q.ready))return err('Everyone must enable their camera first.')
+          r.phase='live';r.match=r.ar?new ARMatch(r,t):new Match(r,t);r.notify()
         }
       }else if(r.phase==='live'&&p.hp){
-        if(m.t==='signal'&&r.mode!==2&&(!p.marked||t-p.marked>1000)){
+        if(!r.ar&&m.t==='signal'&&r.mode!==2&&(!p.marked||t-p.marked>1000)){
           p.marked=t
           const o=[p.x,p.y+eye,p.z],v=forward(p.a,p.b)
           const range=Math.min(28,wall(o,v,r.map))
@@ -132,6 +139,10 @@ export async function start(port=Number(process.env.PORT)||8080){
           p.a=number(m.a,10000);p.b=number(m.b,1.38)
           p.input={at:t,r:number(m.r),f:number(m.f),jump:!!(m.jump||p.input.jump),
             run:!!m.run,fire:!!m.fire,tap:!!(m.tap||p.input.tap)}
+          if(r.ar){
+            p.input.r=p.input.f=0;p.input.jump=false
+            p.input.marker=valid(m.marker,4)?m.marker:-1
+          }
           if(m.reload&&!p.reload&&p.ammo<guns[p.gun].mag)p.reload=t+guns[p.gun].reload
         }
       }

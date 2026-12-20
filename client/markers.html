@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightWars AR · Target cards</title>
+<link rel="stylesheet" href="/ar.css">
+<style>
+main{max-width:810px;padding:18px;margin:auto}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px auto}
+article{background:white;color:black;text-align:center;padding:6%;break-inside:avoid}
+article div{border:1px solid #aaa;font-size:18px;padding:6%}
+svg{display:block;width:100%;margin-bottom:6%}
+@media print{header,p,button{display:none}main{padding:0}section{margin:auto}article{border:1px dashed #aaa}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><h2>Target cards</h2><a href="/">Back to AR</a></header>
+<p>Print in colour and cut out the cards. Place each player’s assigned card on a separate flat surface in even light. Keep the black ring visible. Never aim at people.</p>
+<p>Centre the coloured dot and adjust your distance until the name appears. If the dot fills most of the screen, move the card farther away before playing.</p>
+<button class="primary" onclick="window.print()">Print cards</button>
+<section></section>
+</main>
+<script type="module">
+import {markers} from './tracking.js'
+for(const [name,color] of markers){
+  const card=document.createElement('article')
+  card.innerHTML='<div><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#090909"/><circle cx="100" cy="100" r="63" fill="'+color+'"/></svg>LIGHTWARS · '+name+'</div>'
+  document.querySelector('section').append(card)
+}
+</script></body></html>

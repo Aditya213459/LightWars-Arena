@@ -183,7 +183,7 @@ const actions={
   start:()=>send({t:'start'}),again:()=>send({t:'again'}),leave:()=>{send({t:'leave'});forget()},
   copy:()=>copy(room.code),
   invite:async()=>{
-    const url=location.origin+'/?join='+room.code
+    const url=location.origin+'/arena.html?join='+room.code
     if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
       show('Invite a friend',`<p>Room ${room.code}</p><p>Open the “Same Wi-Fi” address printed by the server on your friend’s device, then enter this code. A localhost link only works on your device.</p>${btn('copy','Copy code','primary')}`);return
     }

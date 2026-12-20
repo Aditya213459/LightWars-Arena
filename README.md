@@ -1,17 +1,36 @@
-# LightWars Arena
+# LightWars AR
 
-A first-person browser arena for friends. The real-time server, rendering code, art and fonts are included. The 3D game requires WebGL. No external package installation or API keys are needed.
+The home page is a camera game. Use an HTTPS address on a phone, or localhost on the computer serving the game. The Node server runs all matches, including solo AR. A phone opening an ordinary HTTP LAN address usually cannot start its camera.
+
+## Play with the camera
+
+1. On the main page enter a callsign. Choose **Drone Hunt** and tap **Play solo** or **Create AR room**. For multiplayer, share **Copy invite** or the five-digit code. Friends use **Join with code** at the same HTTPS address.
+2. Everyone taps **Enable camera** and allows the rear camera. Allow device motion if prompted. Frames stay on the device. No audio is recorded. The server receives aim angles, control events and the detected card number.
+3. Stand still in a clear private area away from stairs and traffic. Use only with consenting friends. Both players should face the same landmark or parallel directions. Tap **Ready** to align forward. The host starts the match. Turn the phone, follow edge arrows and hold **Fire**. Tap the ammo count to reload. Face the landmark and tap **Centre** to correct drift.
+4. Clear five waves together, including the Warden. Orange arcs warn of incoming damage. Drone tags restore eight shield points. Survive five seconds to bring back a teammate. If all players go down, the run ends.
+
+Drones share bearings, heights and health across devices. Each phone uses its own orientation sensor relative to the calibrated direction, with touch dragging when motion is unavailable. This is rotational AR. The game has no room mesh, position tracking, surface occlusion or automatic shared physical anchors. GPS isn't used.
+
+## Play with cards
+
+Select **Teams** or **Free for all** for two to four players. Print `/markers.html` in colour. Assign each card to the player shown in the lobby and put it on a stationary flat surface. Aim only at the cards. Keep the black border in view and centre the coloured dot until the opponent's name appears. Even illumination helps. Shooting a teammate or your own card cannot score. Team Clash ends at 20 tags and Free for All at 12, or after four minutes. Use **Switch squad** before starting to team up.
+
+The server checks cooldowns, ammo, damage, teams and scoring. Card readings come from the browser and depend on lighting. Use private rooms with trusted friends. This game does not detect or identify people.
+
+## Optional virtual arena
+
+Open `/arena.html` for the WebGL game. It uses separate five-digit rooms. The local network instructions and movement controls below apply to this mode. The server, rendering code, art and fonts are included. No external packages or API keys are needed.
 
 ## Run on a computer
 
 1. Install Node.js 22.13 or newer. Node 24 is the tested runtime.
 2. Extract the entire ZIP. On Windows double-click **Start-LightWars.cmd**. On macOS or Linux open the extracted project folder in a terminal and run `npm start`.
-3. Open http://localhost:8080 on the host computer. Keep the server window open. Stop it with Ctrl+C.
+3. Open http://localhost:8080/arena.html on the host computer for the virtual arena. Keep the server window open. Stop it with Ctrl+C.
 4. For a quick test, open a second tab, create a room in the first and join from the second. Use the pilot icon to choose a callsign before joining.
 
 ## Connect phones and other computers
 
-Connect everyone to the same private Wi-Fi. Start the server once on a computer. Each player opens the **Same Wi-Fi** address printed in the server window, for example `http://192.168.1.25:8080`. Use your computer's real address. If the address is missing, check its Wi-Fi IPv4 address. Localhost always refers to the device displaying the page.
+Connect everyone to the same private Wi-Fi. Start the server once on a computer. Each player opens the **Same Wi-Fi** address printed in the server window, for example `http://192.168.1.25:8080/arena.html`. Use your computer's real address. If the address is missing, check its Wi-Fi IPv4 address. Localhost always refers to the device displaying the page.
 
 The host selects a mode and presses **Create room**. Friends use **Join room** and enter the five digits, or open the invite link and confirm. Choose weapons and teams in the lobby. The host selects a map and presses **Start match**. A code belongs to one server. Separate copies of the server cannot share a match.
 
@@ -56,14 +75,16 @@ A dropped socket reserves the player's slot for 20 seconds while the same open p
 
 ## Original camera mode
 
-**AR tag** opens the earlier four-digit marker-colour game in a separate lobby system. It includes the original simulation. The camera needs HTTPS or localhost. It stays on the device. Play only with consenting friends in a clear area and stay aware of your surroundings. This mode relies on marker colours and lighting. Its hit detection has different limitations from the 3D server. Camera and arena codes are separate.
+**How to play → Open classic four-digit camera tag** opens the earlier four-digit marker-colour game in a separate lobby system. It includes the original simulation. The camera needs HTTPS or localhost. It stays on the device. Play only with consenting friends in a clear area and stay aware of your surroundings. This mode relies on marker colours and lighting. Its hit detection has different limitations from the 3D server. Camera and arena codes are separate.
 
 ## Development
 
-Run `npm test` to execute the included tests. They cover the original server, live socket clients, co-op completion, eight-player state, team rules and a simulated client with graphics and DOM test doubles. Physical devices and hosted network latency need separate testing.
+Run `npm test` to execute the included tests. AR tests exercise a simulated camera client, orientation math, card recognition, shared hits and boss battles. They cover the original server, live socket clients, co-op completion, eight-player state, team rules and a simulated client with graphics and DOM test doubles. Physical devices and hosted network latency need separate testing.
 
 Run `node tools/practice.js` to generate LightWars-Practice.html, a standalone offline solo build. Open the file in a modern browser with WebGL.
 
+- client/ar.js, client/drone.js and client/tracking.js handle the camera, overlay, aiming and local card checks.
+- server/ar.js implements shared drone bearings and card battles.
 - client/world.js holds shared movement, cover and weapon definitions.
 - client/render.js builds WebGL scenery, pilots, blasters and drones.
 - client/game.js handles controls, prediction, effects and the HUD.

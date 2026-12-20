@@ -1,0 +1,89 @@
+@font-face{font-family:Display;src:url(/art/display.ttf)}
+@font-face{font-family:DM;src:url(/art/ui.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--acid:#d0ff50;--glass:#10141bec;--line:#ffffff26;--pad:max(15px,env(safe-area-inset-left));--top:max(14px,env(safe-area-inset-top));--btm:max(16px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+body{margin:0;background:#090b10;color:#fafbff;font:500 15px DM,sans-serif;overscroll-behavior:none}
+button,input{font:700 16px DM,sans-serif;color:inherit;background:#1b1f29;border:1px solid var(--line);border-radius:14px;min-height:49px;padding:10px 14px;width:100%;touch-action:manipulation}
+button{cursor:pointer;user-select:none}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid #a993ff;outline-offset:2px}
+.primary{background:var(--acid);color:#111709;border:none;font-weight:800}
+input{background:#101319}
+h1,h2,.brand,#digits,#hp,#fire{font:normal 42px/.96 Display,Impact,sans-serif;text-transform:uppercase;margin:0}
+p{line-height:1.45;color:#c9ced9;margin:8px 0}
+a{color:#d2c8ff;text-underline-offset:4px}
+small,label,#sensor{font:bold 11px DM,sans-serif;letter-spacing:1.45px}
+label,small{display:block;color:#adb5c4}
+.row,header,footer,.bar,#controls,.person{display:flex;gap:9px;align-items:center;justify-content:space-between}
+#home{max-width:1060px;margin:auto;padding:var(--top) var(--pad) var(--btm)}
+header{margin-bottom:14px}
+.brand{font-size:31px;transform:skew(-8deg)}
+i{display:inline-block;background:var(--acid);color:#161a0e;padding:3px 6px;border-radius:4px;font-size:.79em;font-style:normal;vertical-align:3px}
+header button,.bar button{width:auto;border-radius:24px;min-height:40px;font-size:14px;background:var(--glass)}
+#deck{display:grid;gap:16px}
+#cover{min-height:243px;height:clamp(252px,39dvh,445px);position:relative;overflow:hidden;border:1px solid #afa0ff55;border-radius:24px;
+background:linear-gradient(0deg,#110f22 1%,transparent 57%),radial-gradient(ellipse at 51% 36%,#bfe3ff 0,#9583ff 27%,#573fbc 59%,#352672 95%)}
+#poster,#feed,#field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#feed,#field{position:fixed;object-fit:cover}
+#field{touch-action:none;pointer-events:auto}
+.eyebrow,.headline{position:absolute;left:5%;right:5%}
+.eyebrow{top:16px;color:white;font-size:10px;text-shadow:0 1px 6px #100840}
+b,#digits,#sensor{color:var(--acid)}
+.headline{bottom:5%}
+h1{font-size:clamp(46px,7dvh,76px);transform:skew(-7deg);letter-spacing:-.02em}
+#brief{margin:5px 0;color:#f0eeff;max-width:440px;font-size:14px}
+#menu,#panel,#summary,#enter{display:grid;gap:10px}
+#modes{gap:6px;margin-bottom:5px}
+#modes button{padding:11px 2px;font-size:clamp(13px,3.7vw,16px);background:#14171e}
+#modes button[aria-pressed=true]{background:#242a1c;color:var(--acid);border-color:var(--acid)}
+#modes small{font-size:9px;letter-spacing:1px;margin-top:4px}
+#name{margin:-4px 0 2px}
+footer{padding:6px 3px;font-size:13px}
+footer a{color:#abb1c0;text-decoration:none}
+dialog,#panel,#summary{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;width:min(440px,94vw);box-shadow:0 16px 40px #0004}
+dialog::backdrop,#end{background:#080a11cf;backdrop-filter:blur(9px)}
+dialog strong{color:var(--acid)}
+#code{text-align:center;letter-spacing:6px;font-size:28px}
+#lobby,#hud,#end{position:fixed;inset:0;display:flex;flex-direction:column;padding:var(--top) var(--pad) var(--btm);align-items:center;justify-content:space-between;overflow:auto;gap:12px}
+#lobby{background:radial-gradient(ellipse at 50% 0%,#514197,#0e1019 82%)}
+#lobby.preview{background:transparent}
+#lobby:not(.preview) #panel{margin:auto}
+.bar{width:100%;flex:none}
+#sensor{border-radius:20px;background:#0c111bbc;padding:8px;text-align:center}
+#panel{padding:15px;gap:8px}
+#panel h2,#digits{font-size:31px}
+#hint,.person{margin:0;font-size:14px}
+.person{padding:7px 0;border-top:1px solid var(--line)}
+.person span:last-child{color:var(--acid)}
+#hud{pointer-events:none;overflow:hidden;user-select:none;text-shadow:0 1px 4px #000;background:linear-gradient(#0306119e,transparent 25% 70%,#030611b0)}
+#hud button{pointer-events:auto;touch-action:none}
+#score,#teamStatus,#lock,#callout,#notice{background:var(--glass);border-radius:16px;text-align:center;padding:8px 13px;font-size:14px}
+#teamStatus,#lock,#callout,#notice{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:90%}
+#teamStatus{top:calc(var(--top) + 47px);font-size:12px}
+#lock{top:59%;color:var(--acid)}
+#callout{top:26%;font-size:20px}
+#teamStatus:empty,#callout:empty,#lock:empty{display:none}
+#controls{width:100%;max-width:740px}
+#health,#reload{background:var(--glass);border-radius:16px;padding:11px 13px;width:100px}
+#hp{font-size:34px}
+meter{display:block;width:100%;height:12px;accent-color:var(--acid)}
+#reload{margin-left:auto;width:96px}
+#fire{height:100px;width:100px;border-radius:50%;background:var(--acid);color:#142009;border:5px solid #171b24;outline:2px solid #fff9;font-size:32px;box-shadow:0 0 25px #d0ff5055}
+#fire:active{background:white}
+#end{justify-content:center}
+#notice{position:fixed;top:15%;z-index:9;border:1px solid #ddd9;box-shadow:0 3px 20px #0009}
+@media(min-width:800px){
+ #home{padding-top:6vh}header{margin-bottom:5vh}
+ #deck{grid-template-columns:1.25fr 1fr;align-items:center;gap:4vw}
+ #cover{height:min(74vh,660px);min-height:440px}
+ #menu{gap:16px}#brief{font-size:17px}h1{font-size:clamp(60px,7.4vw,88px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #deck{grid-template-columns:1fr 1fr}#cover{height:100%;min-height:274px}
+ #menu{gap:6px}button,input{min-height:38px;padding:7px;font-size:14px}
+ #lobby{flex-direction:row;align-items:flex-start}#lobby .bar{width:auto;flex-direction:column;align-items:flex-start}
+ #panel{max-width:60vw;margin-left:auto;padding:11px}#panel button{min-height:40px}
+ #fire{height:80px;width:80px;font-size:26px}#lock{top:62%}#teamStatus{top:55px}#callout{top:24%}
+}

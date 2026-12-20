@@ -2,47 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07121b">
-<title>LightWars — Arena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LightWars AR • Camera battles</title>
+<meta name="theme-color" content="#0a0c10">
 <link rel="icon" href="/art/icon.svg">
-<link rel="stylesheet" href="/style.css">
-<link rel="preload" href="/art/sky.webp" as="image">
 <link rel="manifest" href="/arena.webmanifest">
+<link rel="stylesheet" href="/ar.css">
 </head>
 <body>
-<main id="menu">
-  <div id="hero"></div><div class="shade"></div><div id="dust"></div>
-  <header>
-    <div class="brand"><img src="art/icon.svg" alt="">LIGHT<span>WARS</span></div>
-    <nav><button data-action="play" class="selected">Play</button><button data-action="loadout">Loadout</button><button data-action="career">Career</button></nav>
-    <div class="tools"><button class="icon" data-action="sound" title="Toggle sound" aria-label="Toggle sound"></button><button class="icon" data-action="settings" title="Settings" aria-label="Settings" data-icon="settings"></button>
-    <button data-action="profile" class="profile" aria-label="Pilot profile"><i class="avatar"></i><span id="name"></span><i data-icon="chev"></i></button></div>
-  </header>
-  <section id="home">
-    <div id="feature">
-      <div class="meta"><i class="bars"></i><span id="category"></span><em></em><i data-icon="users"></i><span id="size"></span></div>
-      <h1></h1><p id="description"></p>
-      <div class="actions"><button class="primary" data-action="create"><i data-icon="plus"></i>Create room</button><button data-action="join"><i data-icon="enter"></i>Join room</button></div>
-      <button class="text" data-action="practice"><i data-icon="target"></i>Solo practice<i data-icon="arrow"></i></button>
+<video id="feed" autoplay muted playsinline hidden></video>
+<canvas id="field" hidden></canvas>
+<main id="home">
+  <header><div class="brand">LIGHTWARS <i>AR</i></div><button id="help">How to play</button></header>
+  <div id="deck">
+    <div id="cover">
+      <canvas id="poster" aria-hidden="true"></canvas>
+      <small class="eyebrow"><b>●</b> REAR CAMERA &nbsp; / &nbsp; LIVE AR</small>
+      <div class="headline"><h1 id="title">Drone Hunt</h1><p id="brief"></p></div>
     </div>
-    <div id="picker">
-      <div class="modeHeading"><i data-icon="grid"></i>Game mode<span></span><button data-action="prev" aria-label="Previous mode" data-icon="left"></button><button data-action="next" aria-label="Next mode" data-icon="right"></button></div>
-      <div id="modes"></div>
-    </div>
-  </section>
-  <section id="room" hidden></section>
-  <footer><div id="status">Connecting</div><div class="footlinks"><a href="camera.html"><i data-icon="camera"></i>AR tag</a><button class="text" data-action="help"><i data-icon="help"></i>How to play</button></div></footer>
+    <section id="menu">
+      <div id="modes" class="row">
+        <button data-mode="0">Drones<small>1–2 PLAYERS</small></button>
+        <button data-mode="1">Teams<small>2–4 PLAYERS</small></button>
+        <button data-mode="2">Free for all<small>2–4 PLAYERS</small></button>
+      </div>
+      <label for="name">CALLSIGN</label>
+      <input id="name" maxlength="14" placeholder="Enter your name" autocomplete="nickname">
+      <button id="create" class="primary">Create AR room</button>
+      <div class="row"><button id="solo">Play solo</button><button id="join">Join with code</button></div>
+      <footer><a href="/markers.html" target="_blank">Target cards ↗</a><a href="/arena.html">3D arena ↗</a></footer>
+    </section>
+  </div>
 </main>
-<section id="game" hidden>
-  <canvas id="world"></canvas><canvas id="overlay"></canvas>
-  <button id="pause" data-action="pause" aria-label="Match menu" data-icon="pause"></button>
-  <div id="touch"><div id="stick"><b></b></div>
-   <button id="signal" data-icon="signal" aria-label="Ping location"></button><button id="fire" data-icon="target" aria-label="Fire"></button><button id="reload" data-icon="reload" aria-label="Reload"></button>
-   <button id="jump" data-icon="jump" aria-label="Jump"></button><button id="zoom" data-icon="scope" aria-label="Aim"></button>
+<dialog id="guide">
+  <h2>Camera play</h2>
+  <p>Use HTTPS and allow the rear camera. Frames stay on your phone. Use a clear private space with friends who agree to play. Keep away from stairs, roads and obstacles. Stay still and turn in place.</p>
+  <p><strong>Drones</strong> · Face a reference point and tap Ready. In co-op, both face the same direction. Turn your phone to track drones or drag the view if motion is unavailable. Follow edge arrows. Hold Fire to clear five waves.</p>
+  <p><strong>Teams &amp; Free for all</strong> · Place the assigned <a href="/markers.html" target="_blank">target cards</a> around your play space. Centre an opponent’s coloured circle until locked, then fire. Aim only at cards. Friendly tags do no damage.</p>
+  <p><a href="/camera.html">Open classic four-digit camera tag ↗</a></p>
+  <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<dialog id="invite">
+  <form id="enter"><h2>Join AR room</h2><p>Enter the five digits from your host.</p>
+  <input id="code" aria-label="Room code" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required placeholder="00000">
+  <div class="row"><button type="button" id="cancel">Back</button><button class="primary">Join</button></div></form>
+</dialog>
+<section id="lobby" hidden>
+  <div class="bar"><button id="leave">‹ Leave</button><span id="sensor"></span><button id="share">Copy invite</button></div>
+  <div id="panel">
+    <div class="row"><h2 id="mode"></h2><strong id="digits"></strong></div>
+    <p id="hint"></p>
+    <div id="roster"></div>
+    <div class="row"><button id="team">Switch squad</button><button id="weapon">Pulse</button></div>
+    <button id="enable" class="primary">Enable camera</button>
+    <button id="start" class="primary" hidden>Start match</button>
   </div>
 </section>
-<dialog id="modal"></dialog>
-<div id="message" role="status"></div>
-<script type="module" src="app.js"></script>
+<section id="hud" hidden>
+  <div class="bar"><button id="quit">Exit</button><strong id="score"></strong><button id="reset">Centre</button></div>
+  <div id="teamStatus"></div>
+  <div id="callout"></div>
+  <div id="lock"></div>
+  <div id="controls">
+    <div id="health"><small>SHIELD</small><strong id="hp"></strong><meter id="life" max="100" min="0"></meter></div>
+    <button id="reload" aria-label="Reload"></button>
+    <button id="fire">FIRE</button>
+  </div>
+</section>
+<section id="end" hidden><div id="summary">
+  <small>ROUND REPORT</small><h2 id="result"></h2>
+  <div id="stats"></div><button id="again" class="primary">Play again</button>
+  <button id="back">Return home</button>
+</div></section>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="/ar.js"></script>
 </body></html>
