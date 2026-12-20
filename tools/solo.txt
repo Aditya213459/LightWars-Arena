@@ -1,0 +1,28 @@
+let localMatch,timer,localPlayer,lastStep,arena=0
+function send(m){
+  if(m.t==='create'||m.t==='again'){
+    clearInterval(timer)
+    const p=localPlayer={id:'solo',name:cfg.name,conn:true,gun:cfg.gun,team:0}
+    const r={t:'room',mode:0,map:arena,phase:'live',people:[p],host:'solo',solo:true,
+      send(msg){if(msg.t==='over')clearInterval(timer);receive(msg)}}
+    const current=localMatch=new Match(r,Date.now())
+    lastStep=Date.now()
+    queueMicrotask(()=>{
+      receive({t:'welcome',id:p.id,token:'practice'})
+      receive(r)
+      timer=setInterval(()=>{
+        const t=Date.now()
+        current.step(t,Math.min(.08,(t-lastStep)/1000));lastStep=t
+        if(!current.done)receive(current.snapshot(t))
+      },25)
+    })
+  }
+  if(m.t==='input'&&localPlayer.hp){
+    const p=localPlayer
+    p.input={...m,at:Date.now(),tap:m.tap||p.input.tap,jump:m.jump||p.input.jump}
+    p.a=m.a;p.b=m.b
+    if(m.reload&&!p.reload&&p.ammo<guns[p.gun].mag)p.reload=Date.now()+guns[p.gun].reload
+  }
+  if(m.t==='leave')clearInterval(timer)
+  return true
+}

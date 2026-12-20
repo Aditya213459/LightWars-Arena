@@ -1,0 +1,8 @@
+$('#category').textContent='Offline practice'
+$('#size').textContent='1 player'
+$('#description').textContent='Survive five drone waves and defeat the Warden. Pick your loadout, then launch a solo run.'
+$('#status').textContent='Offline  ·  Training'
+$('#feature .text').hidden=true
+$('.actions').innerHTML=btn('practice',icon('target')+'Launch run','primary')+btn('cycle','Map · Skyline')
+actions.cycle=()=>{arena=1-arena;$('[data-action=cycle]').textContent='Map · '+maps[arena]}
+actions.help=()=>show('How to play','<p>Stay mobile and use cover. Health regenerates after five seconds out of combat. Each new wave fully heals you.</p><p>Move with WASD, jump with Space, sprint with Shift. Click to fire, right-click to aim, R to reload and P for the menu.</p><p>On touchscreens drag the left stick and swipe anywhere else to aim. Hold the large crosshair to fire. Landscape works best.</p><p>Use the full LightWars Arena server package for multiplayer.</p>')

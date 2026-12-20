@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#05060d"><title>Light Wars</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05060d;color:#eaf2ff;font:600 15px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cam,#sim{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}#sim{touch-action:none}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;gap:10px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:radial-gradient(70% 40% at 50% 0,#3b1d8a66,transparent),#05060d;overflow:auto;z-index:5}.scr.on{display:flex}
+h1{margin:20px 0 0;text-align:center;font-size:40px;letter-spacing:.2em;background:linear-gradient(90deg,#27e0ff,#ff3dd0);-webkit-background-clip:text;color:transparent}.sub{text-align:center;color:#8da0c8;font-size:12px;letter-spacing:.2em;margin:0 0 14px}
+button{font:700 13px inherit;font-family:inherit;letter-spacing:.12em;color:#fff;padding:15px;min-height:48px;border-radius:14px;border:1px solid #ffffff2a;background:#121a33cc}button:active{transform:scale(.97)}button.p{background:linear-gradient(110deg,#7c3aed,#27e0ff);color:#03121a;border:0}button.d{color:#ff8fa3}button:disabled{opacity:.4}
+p.s{color:#8da0c8;font-size:12.5px;margin:2px 0}.row{display:flex;gap:8px}.row>*{flex:1}.card{padding:12px;border-radius:14px;background:#121a33cc;border:1px solid #ffffff1f}.code{font:800 50px system-ui;letter-spacing:.25em;text-align:center;color:#27e0ff;padding-left:.25em}
+input{font:800 34px system-ui;letter-spacing:.35em;text-align:center;width:100%;padding:12px;border-radius:14px;border:1px solid #ffffff33;background:#0b1228;color:#fff}
+#hud{position:fixed;inset:0;display:none;pointer-events:none;z-index:4}#hud.on{display:block}#hud button,#hud .pa{pointer-events:auto}
+.tp{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pn{background:#05091acc;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px;text-shadow:0 1px 3px #000}
+.hp{width:130px;height:9px;border-radius:6px;background:#1a2550;overflow:hidden;margin-top:5px}.hp i{display:block;height:100%;width:100%;background:#4ade80;transition:width .15s}
+#xh{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fff;border-radius:50%;opacity:.85}#xh:before,#xh:after{content:"";position:absolute;background:#fff}#xh:before{left:50%;top:-8px;width:2px;height:62px;margin-left:-1px;opacity:.5}#xh:after{top:50%;left:-8px;height:2px;width:62px;margin-top:-1px;opacity:.5}
+#hm{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;opacity:0}#hm:before,#hm:after{content:"";position:absolute;left:50%;top:50%;width:70px;height:4px;margin:-2px -35px;background:#ff4d6d;transform:rotate(45deg)}#hm:after{transform:rotate(-45deg)}#hm.on{animation:hm .25s}
+@keyframes hm{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.2)}}
+#fl{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 30px #ff1f45;opacity:0;transition:opacity .25s;z-index:6}#mz{position:absolute;left:50%;bottom:90px;width:150px;height:150px;margin-left:-75px;background:radial-gradient(#fff,#27e0ffaa 30%,transparent 65%);opacity:0;pointer-events:none}
+#wp{position:absolute;right:6px;bottom:92px;width:230px;transition:transform .06s;filter:drop-shadow(0 4px 8px #000)}
+.bt{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}#fire{width:92px;height:92px;border-radius:50%;border:3px solid #27e0ff;background:#0b1430cc;right:18px;position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;padding:0;touch-action:none}
+.ammo{position:absolute;right:16px;bottom:max(120px,calc(env(safe-area-inset-bottom) + 112px));font:800 26px system-ui;text-shadow:0 2px 6px #000;text-align:right}.ammo small{display:block;font-size:11px;letter-spacing:.15em;color:#9fe8ff}
+.wsel{left:12px}.wsel button{padding:10px 12px;min-height:40px;font-size:11px}.wsel button.on{border-color:#27e0ff;color:#27e0ff}
+#toast{position:absolute;left:0;right:0;top:34%;text-align:center;font:800 20px system-ui;text-shadow:0 2px 8px #000;pointer-events:none}
+.mk{position:fixed;inset:0;z-index:20;display:none;place-items:center;font:800 18px system-ui;color:#000}.mk.on{display:grid}
+table{width:100%;border-collapse:collapse}td,th{padding:7px;text-align:center}th{color:#8da0c8;font-weight:600;font-size:12px}.big{font:800 46px system-ui;text-align:center;background:linear-gradient(90deg,#27e0ff,#ff3dd0);-webkit-background-clip:text;color:transparent;margin:16px 0 4px}
+</style></head><body>
+<video id="cam" playsinline muted autoplay></video><canvas id="sim"></canvas>
+<div id="hud"><div class="tp"><div class="pn"><div id="kd">0 / 0</div><div class="hp"><i id="hpb"></i></div></div><div class="pn" id="tm" style="text-align:center">3:00</div><button class="pn" id="pau" aria-label="Pause">II</button></div>
+<div id="xh"></div><div id="hm"></div><div id="mz"></div>
+<svg id="wp" viewBox="0 0 230 110"></svg><div class="ammo"><small id="wn"></small><span id="am">12</span></div><div id="toast"></div>
+<div class="bt wsel"><button data-w="pulse">PULSE</button><button data-w="rapid">RAPID</button><button data-w="scatter">SCATTER</button><button id="rl">⟳</button></div><button id="fire" class="pa">FIRE</button></div>
+<div id="fl"></div><div class="mk" id="mk"></div>
+<section class="scr on" id="home"><a href="/" style="color:#71eafa;text-align:center">← RETURN TO ARENA</a><h1>LIGHT WARS</h1><p class="sub">AR LASER TAG PROTOTYPE</p>
+<button class="p" data-a="sim">SIMULATION MODE (NO CAMERA)</button><button data-a="mp">MULTIPLAYER · CAMERA</button><button data-a="set">SETTINGS &amp; SAFETY</button>
+<p class="s">Simulation Mode needs no camera or friends — test the weapons, HUD, hits, damage flashes and victory screen against bots. Multiplayer uses your rear camera and a colour marker worn by each friend (details in Settings).</p></section>
+<section class="scr" id="lobby"><h1 style="font-size:28px">SQUAD ROOM</h1><div class="card" id="lbc"></div></section>
+<section class="scr" id="res"></section><section class="scr" id="set"></section>
+<div class="scr" id="mod" style="background:#05060dee;justify-content:center"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WP={pulse:{dmg:20,rate:350,mag:12,reload:1400,rec:14,n:'PULSE'},rapid:{dmg:8,rate:110,mag:30,reload:1800,rec:6,n:'RAPID'},scatter:{dmg:45,rate:900,mag:4,reload:2200,rec:30,n:'SCATTER'}};
+const HUE=[185,315,100,40],COL=['#27e0ff','#ff3dd0','#8cff3d','#ffb020'],CN=['Cyan','Magenta','Lime','Amber'];
+const SIL={pulse:'<path d="M60 70h95l12-14h30v26h-32l-8 22h-30l4-22H60z" fill="#1b2548" stroke="#27e0ff" stroke-width="3"/><rect x="170" y="62" width="40" height="6" fill="#27e0ff"/>',rapid:'<path d="M30 62h120l14-12h46v30h-46l-6 8h-40l-4 22h-28l4-22H30z" fill="#1b2548" stroke="#ff3dd0" stroke-width="3"/><rect x="60" y="46" width="70" height="8" fill="#ff3dd0"/>',scatter:'<path d="M20 66h150l16-8h30v26h-30l-14-8H92l-10 18H56l6-18H20z" fill="#1b2548" stroke="#ffb020" stroke-width="3"/><rect x="150" y="70" width="52" height="8" fill="#ffb020"/>'};
+let S={mode:null,w:'pulse',hp:100,ammo:12,rl:0,ls:0,k:0,d:0,tl:180,on:false,slot:0,team:0,players:[],killLimit:10},cfg={mute:false,calm:false},ws,me=null,room=null,online=false,stream=null;
+try{cfg={...cfg,...JSON.parse(localStorage.getItem('lw.cfg'))}}catch{}
+const save=()=>{try{localStorage.setItem('lw.cfg',JSON.stringify(cfg))}catch{}};
+// audio
+let ac;const tone=(f,d,ty='sine',v=.2,f2)=>{if(cfg.mute||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)};
+const SFX={shot:w=>tone(w==='scatter'?160:w==='rapid'?700:480,.12,'sawtooth',.12,90),hit:()=>{tone(900,.08,'square',.12);tone(1400,.08,'sine',.12)},hurt:()=>tone(120,.25,'square',.2,50),kill:()=>[600,800,1000].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.2),i*80)),click:()=>tone(200,.04,'square',.08),rl:()=>{tone(300,.06,'square',.1);setTimeout(()=>tone(500,.08,'square',.1),400)},win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.22),i*130))};
+const buzz=p=>navigator.vibrate?.(p);
+// ui
+const scr=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').classList.toggle('on',id==='hud')};
+const modal=h=>{$('#mod').innerHTML=h;$('#mod').classList.add('on')},closeM=()=>$('#mod').classList.remove('on');
+const toast=(t,c='#fff')=>{const e=$('#toast');e.textContent=t;e.style.color=c;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1100)};
+function flash(){const f=$('#fl');if(performance.now()-flash.t<(cfg.calm?900:200))return;flash.t=performance.now();f.style.opacity=cfg.calm?.25:.9;setTimeout(()=>f.style.opacity=0,cfg.calm?400:150)}flash.t=0;
+function hud(){$('#kd').textContent=`K ${S.k} / D ${S.d}`;$('#hpb').style.width=S.hp+'%';$('#hpb').style.background=S.hp>60?'#4ade80':S.hp>30?'#fbbf24':'#ef4444';const W=WP[S.w];$('#am').textContent=S.rl?'RELOADING':S.ammo+' / '+W.mag;$('#wn').textContent=W.n;$('#wp').innerHTML=SIL[S.w];$$('.wsel [data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===S.w));const t=Math.max(0,S.tl|0);$('#tm').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function recoil(){const W=WP[S.w];$('#wp').style.transform=`translate(0,${W.rec}px) rotate(${W.rec/6}deg)`;setTimeout(()=>$('#wp').style.transform='',90);const m=$('#mz');m.style.opacity=cfg.calm?.5:1;setTimeout(()=>m.style.opacity=0,45);buzz(W.rec>20?40:15)}
+const marker=()=>{$('#mk').style.background=COL[S.slot];$('#mk').innerHTML='YOUR MARKER · '+CN[S.slot].toUpperCase()+'<br>(tap to close)';$('#mk').classList.add('on')};$('#mk').onclick=()=>$('#mk').classList.remove('on');
+// shared weapon logic (sim); server is authoritative in multiplayer
+function reload(){const W=WP[S.w];if(S.rl||S.ammo>=W.mag)return;SFX.rl();if(S.mode==='mp'){send({t:'reload'});S.rl=1}else{S.rl=performance.now()+W.reload;setTimeout(()=>{S.rl=0;S.ammo=W.mag;hud()},W.reload)}hud()}
+function fire(){if(!S.on)return;const W=WP[S.w],t=performance.now();if(S.rl||t-S.ls<W.rate)return;if(S.ammo<=0){SFX.click();return reload()}
+ S.ls=t;S.ammo--;SFX.shot(S.w);recoil();let tgt=null;
+ if(S.mode==='sim'){const b=simHit();if(b){b.hp-=W.dmg;hit();if(b.hp<=0){b.alive=false;b.resp=t+2000;S.k++;SFX.kill();toast('ELIMINATED '+b.name,COL[b.slot]);if(S.k>=S.killLimit)end(true)}}if(S.ammo<=0)reload()}
+ else{const c=scan();if(c){let best=-1,bf=.1;c.forEach((f,i)=>{if(i!==S.slot&&S.players.some(p=>p.slot===i&&p.team!==S.team)&&f>bf){bf=f;best=i}});if(best>=0)tgt=best}send({t:'fire',target:tgt})}
+ hud()}
+function hit(){SFX.hit();const h=$('#hm');h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}
+// camera hit detection: colour-marker sampling at the crosshair (no person/face detection)
+function scan(){const v=$('#cam');if(!v.videoWidth)return null;const s=48,c=scan.c||(scan.c=document.createElement('canvas'));c.width=c.height=s;const x=c.getContext('2d',{willReadFrequently:true}),side=Math.min(v.videoWidth,v.videoHeight)*.18;x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,0,0,s,s);
+ const d=x.getImageData(0,0,s,s).data,n=[0,0,0,0];for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<128||(mx-mn)/mx<.55)continue;let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;HUE.forEach((H,k)=>{const df=Math.abs(h-H);if(Math.min(df,360-df)<18)n[k]++})}return n.map(k=>k/(s*s))}
+// ---------- simulation ----------
+const cv=$('#sim'),cx=cv.getContext('2d');let yaw=0,bots=[],raf=0,lastT=0,nextHit=0;const WW=1800;
+function sizeC(){cv.width=innerWidth*Math.min(devicePixelRatio,2);cv.height=innerHeight*Math.min(devicePixelRatio,2)}addEventListener('resize',sizeC);
+function startSim(){S={...S,mode:'sim',on:true,hp:100,k:0,d:0,tl:180,w:S.w,ammo:WP[S.w].mag,rl:0,slot:0,team:0,killLimit:10};bots=[1,2].map(i=>({slot:i,name:'Bot '+i,x:300+i*500,hp:100,alive:true,resp:0,ph:Math.random()*6}));yaw=0;sizeC();cv.style.display='block';$('#cam').style.display='none';scr('hud');hud();lastT=performance.now();nextHit=lastT+2500;cancelAnimationFrame(raf);raf=requestAnimationFrame(simLoop)}
+const bx=b=>b.x-yaw+innerWidth/2-WW/2+Math.sin(performance.now()/1200+b.ph)*120;
+function simHit(){const W=innerWidth/2;for(const b of bots){if(!b.alive)continue;const x=bx(b)+ (WW/2-innerWidth/2)*0;const sx=(((b.x+Math.sin(performance.now()/1200+b.ph)*120-yaw)%WW)+WW)%WW;const dx=sx-W;if(Math.abs(dx)<42)return b}return null}
+function simLoop(t){if(!S.on||S.mode!=='sim')return;const dt=(t-lastT)/1e3;lastT=t;S.tl-=dt;if(S.tl<=0)return end(S.k>=S.d);
+ for(const b of bots)if(!b.alive&&t>b.resp){b.alive=true;b.hp=100;b.x=Math.random()*WW}
+ if(t>nextHit){nextHit=t+2000+Math.random()*2500;const al=bots.filter(b=>b.alive);if(al.length){S.hp-=12;SFX.hurt();flash();buzz(60);if(S.hp<=0){S.d++;S.hp=100;toast('YOU WERE TAGGED','#ff4d6d')}hud()}}
+ if(firing)fire();draw();hud();raf=requestAnimationFrame(simLoop)}
+function draw(){const w=cv.width,h=cv.height,k=w/innerWidth;cx.setTransform(k,0,0,k,0,0);const W=innerWidth,H=innerHeight;let g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1830');g.addColorStop(.6,'#2a2540');g.addColorStop(.6,'#15121f');g.addColorStop(1,'#07060c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ for(let i=-1;i<5;i++){const x=((i*450-yaw)%WW+WW)%WW-200;cx.fillStyle='#ffffff10';cx.fillRect(x,H*.18,140,H*.3);cx.fillStyle='#0c0a16';cx.fillRect(x+260,H*.2,110,H*.4);}
+ for(const b of bots){if(!b.alive)continue;const sx=(((b.x+Math.sin(performance.now()/1200+b.ph)*120-yaw)%WW)+WW)%WW,y=H*.5;cx.shadowColor=COL[b.slot];cx.shadowBlur=30;cx.fillStyle=COL[b.slot];cx.beginPath();cx.arc(sx,y-50,18,0,7);cx.fill();cx.fillRect(sx-22,y-30,44,80);cx.shadowBlur=0;cx.fillStyle='#000a';cx.fillRect(sx-24,y-84,48,5);cx.fillStyle='#4ade80';cx.fillRect(sx-24,y-84,48*b.hp/100,5)}}
+let dr=null;cv.addEventListener('pointerdown',e=>{dr=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(dr!=null){yaw=(yaw-(e.clientX-dr)*1.2+WW)%WW;dr=e.clientX}});cv.addEventListener('pointerup',()=>dr=null);
+// ---------- multiplayer ----------
+const send=o=>ws?.readyState===1&&ws.send(JSON.stringify(o));
+function connect(){return new Promise((res,rej)=>{if(ws?.readyState===1)return res();ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=()=>send({t:'hello',name:localStorage.getItem('lw.name')||'Player'});ws.onerror=()=>rej();ws.onclose=()=>{online=false;if(S.mode==='mp'&&S.on){toast('Connection lost','#ff4d6d')}};
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='hello'){me=m.id;online=true;res()}else route(m)}})}
+function route(m){switch(m.t){
+ case'room':room=m;if(S.mode==='mp'&&S.on&&m.state==='lobby'){}if(m.state==='lobby'){S.on=false;lobby()}break;
+ case'error':modal(`<div class="card"><b>${m.code==='rate'?'Slow down':'Oops'}</b><p class="s">${esc(m.msg)}</p></div><button data-a="closem">OK</button>`);break;
+ case'left':room=null;scr('home');break;
+ case'start':S={...S,mode:'mp',on:true,players:m.players,killLimit:m.killLimit,tl:m.time,k:0,d:0,hp:100,rl:0,ammo:WP[S.w].mag};const q=m.players.find(p=>p.id===me);S.slot=q.slot;S.team=q.team;closeM();beginCam();break;
+ case'st':{S.tl=m.tl;const q=m.p.find(p=>p[0]===me);if(q){S.hp=q[1];S.ammo=q[2];S.rl=q[3];S.k=q[4];S.d=q[5]}hud();break}
+ case'ev':for(const e of m.list){if(e.e==='shot'&&e.by!==me)SFX.shot('pulse');if(e.e==='hit'){if(e.by===me)hit();if(e.to===me){SFX.hurt();flash();buzz(60)}}if(e.e==='kill'){const n=S.players.find(p=>p.id===e.to)?.name;if(e.by===me){SFX.kill();toast('ELIMINATED '+n,'#8cff3d')}else if(e.to===me)toast('YOU WERE TAGGED','#ff4d6d')}if(e.e==='respawn'&&e.id===me)toast('RESPAWNED','#27e0ff')}break;
+ case'over':S.on=false;stopCam();results(m);break}}
+async function beginCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('#cam');v.srcObject=stream;v.style.display='block';cv.style.display='none';await v.play().catch(()=>{});scr('hud');hud()}catch(e){send({t:'leave'});room=null;modal(`<div class="card"><b>Camera unavailable</b><p class="s">${e.name==='NotAllowedError'?'Camera permission was denied.':'The camera could not start (needs HTTPS or localhost).'} You can still test everything in Simulation Mode.</p></div><button class="p" data-a="sim">PLAY SIMULATION MODE</button><button data-a="closem">CLOSE</button>`);scr('home')}}
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('#cam').style.display='none'}
+function lobby(){scr('lobby');const r=room,host=r.host===me,mine=r.players.find(p=>p.id===me);S.slot=mine.slot;
+ $('#lbc').innerHTML=`<p class="s" style="text-align:center">ROOM CODE</p><div class="code">${r.code}</div><div class="row"><button data-a="copy">COPY</button><button data-a="share">SHARE</button></div>
+ <p class="s" style="margin-top:10px">${r.players.length}/4 players · mode ${r.mode.toUpperCase()}</p>${r.players.map(p=>`<div class="card" style="margin:6px 0;border-color:${COL[p.slot]}"><b style="color:${COL[p.slot]}">${esc(p.name)}</b>${p.id===r.host?' ★':''}${p.id===me?' (you)':''} · marker ${CN[p.slot]} · ${WP[p.w].n}</div>`).join('')}
+ <p class="s">Weapon</p><div class="row">${Object.keys(WP).map(w=>`<button data-a="wsel" data-w="${w}" style="${mine.w===w?'border-color:#27e0ff;color:#27e0ff':''}">${WP[w].n}</button>`).join('')}</div>
+ <button data-a="marker" style="margin-top:8px">SHOW MY ${CN[mine.slot].toUpperCase()} MARKER</button>${host?`<button class="p" data-a="startmp" style="margin-top:8px" ${r.players.length<2?'disabled':''}>START MATCH</button>`:'<p class="s" style="text-align:center">Waiting for the host to start…</p>'}<button class="d" data-a="leave" style="margin-top:8px">LEAVE ROOM</button>`}
+function results(m){const mine=m.players.find(p=>p.id===me),win=m.winnerTeam!==null&&mine&&mine.team===m.winnerTeam;scr('res');SFX.win;
+ $('#res').innerHTML=`<div class="big">${m.winnerTeam===null?'DRAW':win?'VICTORY':'MATCH SUMMARY'}</div><table><tr><th>Player</th><th>Kills</th><th>Deaths</th></tr>${m.players.sort((a,b)=>b.k-a.k).map(p=>`<tr style="color:${COL[p.slot]}"><td>${esc(p.name)}</td><td>${p.k}</td><td>${p.d}</td></tr>`).join('')}</table><button class="p" data-a="again">BACK TO ROOM</button><button class="d" data-a="leave">LEAVE ROOM</button>`;if(win)SFX.win()}
+function end(win){S.on=false;cancelAnimationFrame(raf);cv.style.display='none';scr('res');if(win)SFX.win();$('#res').innerHTML=`<div class="big">${win?'VICTORY':'MATCH SUMMARY'}</div><p class="s" style="text-align:center">Simulation Mode</p><table><tr><th>Kills</th><th>Deaths</th></tr><tr><td>${S.k}</td><td>${S.d}</td></tr></table><button class="p" data-a="sim">PLAY AGAIN</button><button data-a="home">HOME</button>`}
+function settings(){scr('set');$('#set').innerHTML=`<h1 style="font-size:28px">SETTINGS</h1><button data-a="mute">${cfg.mute?'🔇 SOUND OFF':'🔊 SOUND ON'}</button><button data-a="calm">${cfg.calm?'CALM FLASHES: ON (dimmer, slower damage flash)':'CALM FLASHES: OFF'}</button>
+ <div class="card"><b>Safety</b><p class="s">Keep a clear play area, away from stairs, roads and hazards. Walk, don't run, and look up from the screen often. Only play with friends who agreed to join. Damage flashes are brief single flashes; turn on Calm Flashes to dim them.</p></div>
+ <div class="card"><b>How camera hits work</b><p class="s">Each player gets a bright marker colour (Cyan, Magenta, Lime, Amber). Wear or hold a card, cloth or LED of that colour on your chest (or show the on-screen marker on a spare device). When you fire, the app samples colours at your crosshair; a match is reported to the server, which checks cooldown, ammo, target state and team. The app does not detect, recognise or track people or faces, and never records or uploads video.</p><p class="s">Limits: colour detection depends on light; the server trusts the colour claim, so this is a friendly-play prototype, not cheat-proof.</p></div><button data-a="home">BACK</button>`}
+let firing=false;const F=$('#fire');F.addEventListener('pointerdown',e=>{firing=true;F.setPointerCapture(e.pointerId);if(S.mode!=='sim')fire()});F.addEventListener('pointerup',()=>firing=false);F.addEventListener('pointercancel',()=>firing=false);
+setInterval(()=>{if(firing&&S.mode==='mp')fire()},60);
+const A={
+ sim:()=>{closeM();startSim()},home:()=>{cancelAnimationFrame(raf);S.on=false;cv.style.display='none';closeM();scr('home')},closem:closeM,set:settings,
+ mute:()=>{cfg.mute=!cfg.mute;save();settings()},calm:()=>{cfg.calm=!cfg.calm;save();settings()},
+ mp:()=>modal(`<div class="card"><b>Before you play</b><p class="s">Play with consenting friends in a clear area. Camera starts only when a match begins, is never recorded, and only looks for marker colours at the crosshair.</p></div><div class="row"><button class="p" data-a="create">CREATE ROOM</button><button data-a="joinask">JOIN ROOM</button></div><button data-a="closem">CANCEL</button>`),
+ create:async()=>{ac||=new AudioContext();try{await connect();send({t:'create'})}catch{modal(`<div class="card"><b>Server unreachable</b><p class="s">Start the server (npm start) and open this page from it. You can still play Simulation Mode.</p></div><button class="p" data-a="sim">SIMULATION MODE</button><button data-a="closem">CLOSE</button>`)}},
+ joinask:()=>modal(`<input id="jc" inputmode="numeric" maxlength="4" placeholder="0000"><button class="p" data-a="join">JOIN</button><button data-a="closem">CANCEL</button>`),
+ join:async()=>{const c=$('#jc').value.replace(/\D/g,'');if(c.length!==4)return;ac||=new AudioContext();closeM();try{await connect();send({t:'join',code:c})}catch{A.create}},
+ wsel:d=>{S.w=d.w;send({t:'weapon',w:d.w});hud()},startmp:()=>send({t:'start'}),leave:()=>{send({t:'leave'});room=null;stopCam();scr('home')},again:()=>send({t:'again'}),marker,
+ copy:()=>navigator.clipboard?.writeText(room.code),share:async()=>{const text='Join my Light Wars match! Room code '+room.code+'\n'+location.origin;if(navigator.share)try{await navigator.share({text})}catch{}else navigator.clipboard?.writeText(text)}};
+document.addEventListener('click',e=>{ac||=new AudioContext();const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset);const w=e.target.closest('.wsel [data-w]');if(w){S.w=w.dataset.w;S.ammo=WP[S.w].mag;S.rl=0;send({t:'weapon',w:S.w});hud()}});
+$('#rl').onclick=reload;$('#pau').onclick=()=>modal(`<div class="card"><b>PAUSED</b><p class="s">${S.mode==='mp'?'The match keeps running for everyone.':'Simulation paused is not supported — leave to stop.'}</p></div><button class="p" data-a="closem">RESUME</button><button class="d" data-a="${S.mode==='mp'?'leave':'home'}">EXIT</button>`);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='sim'&&S.on)A.home()});
+addEventListener('keydown',e=>{if(e.key===' ')fire();if(e.key==='r')reload()});
+</script></body></html>
