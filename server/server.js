@@ -147,7 +147,7 @@ export async function start(port=Number(process.env.PORT)||8080){
       if(frame%2===0&&r.phase==='live')r.send(r.match.snapshot(t))
     }
   },25)
-  await new Promise(resolve=>srv.listen(port,resolve))
+  await new Promise(resolve=>srv.listen(port,'0.0.0.0',resolve))
   return {port:srv.address().port,rooms,stop(){clearInterval(timer);ar.stop();srv.close()}}
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

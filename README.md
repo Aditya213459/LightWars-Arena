@@ -74,3 +74,13 @@ Run `node tools/practice.js` to generate LightWars-Practice.html, a standalone o
 - server/ws.js handles WebSocket frames.
 
 The menu uses original generated key art. The arena uses procedural geometry. Barlow Condensed and DM Sans are distributed with their SIL Open Font License files under client/art.
+
+## Deploy on Render
+
+This repository includes a Render Blueprint in `render.yaml`. Push the project files to GitHub, then on Render choose **New → Blueprint** and connect `Aditya213459/LightWars-Arena`, branch `main`. Render reads the Blueprint and creates a public Node web service named `lightwars-arena` with `npm ci`, `npm start`, Node 24.24.0, and `/health` checks.
+
+Set `ALLOWED_ORIGIN` to the exact public origin Render assigns, for example `https://lightwars-arena.onrender.com`, without a trailing slash. Save the variable and redeploy. The app accepts browser WebSocket upgrades from that origin. Keep a single service instance because room and reconnect state is held in memory. A restart clears rooms. Use a paid always-on plan if you need to avoid free-service sleeping and cold starts.
+
+After deploy, open the service URL. The server's `/health` endpoint should respond with `ok`. Create a room and join it from a second browser or device to check WebSockets. Share the Render URL and five-digit room code with friends. Since Render uses HTTPS, camera mode can request camera permission.
+
+Render Web Services bind the app's configured port on `0.0.0.0`. The included server reads Render's `PORT` variable and listens on `0.0.0.0`. Render's health check uses `/health`. See [Render web services](https://render.com/docs/web-services), [health checks](https://render.com/docs/health-checks), and [Node version settings](https://render.com/docs/node-version).
